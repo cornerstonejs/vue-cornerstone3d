@@ -55,7 +55,7 @@ export default defineConfig({
   },
   worker: {
     format: "es",
-    rollupOptions: {
+    rolldownOptions: {
       external: ["@icr/polyseg-wasm"],
     },
   },
