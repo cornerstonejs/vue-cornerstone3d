@@ -10,15 +10,15 @@
     "type-check": "vue-tsc --build --force"
   },
   "dependencies": {
-    "@cornerstonejs/core": "^2.1.16",
-    "@cornerstonejs/dicom-image-loader": "^2.1.16",
-    "@cornerstonejs/tools": "^2.1.16",
-    "dicom-parser": "1.8.21",
-    "dicomweb-client": "0.10.4",
+    "@cornerstonejs/core": "6.0.0-beta.35",
+    "@cornerstonejs/dicom-image-loader": "6.0.0-beta.35",
+    "@cornerstonejs/metadata": "6.0.0-beta.35",
+    "@cornerstonejs/tools": "6.0.0-beta.35",
+    "@dcmjs-org/core": "^1.1.1",
+    "@dcmjs-org/legacy": "^1.1.1",
     "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@originjs/vite-plugin-commonjs": "^1.0.3",
     "@tsconfig/node24": "^24.0.6",
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.1.2",

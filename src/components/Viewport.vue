@@ -1,169 +1,96 @@
 <script setup lang="ts">
-import { ref, onBeforeUnmount, onMounted } from "vue"
+import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
+import { Enums, eventTarget, type PlanarViewport, RenderingEngine } from '@cornerstonejs/core'
 import {
-  RenderingEngine,
-  Enums,
-  type Types,
-  volumeLoader,
-  cornerstoneStreamingImageVolumeLoader,
-} from "@cornerstonejs/core"
-import { init as csRenderInit, cache, getRenderingEngine } from '@cornerstonejs/core';
-import { init as csToolsInit } from '@cornerstonejs/tools';
-import { init as dicomImageLoaderInit,  } from '@cornerstonejs/dicom-image-loader';
-import wadors from '@cornerstonejs/dicom-image-loader/wadors';
-import { api } from 'dicomweb-client';
+  Enums as ToolsEnums,
+  LengthTool,
+  PanTool,
+  StackScrollTool,
+  ToolGroupManager,
+  WindowLevelTool,
+  ZoomTool,
+} from '@cornerstonejs/tools'
 
-// Add interface for function parameters
-interface ImageMetadataParams {
-  StudyInstanceUID: string;
-  SeriesInstanceUID: string;
-  SOPInstanceUID?: string | null;
-  wadoRsRoot: string;
-  client?: api.DICOMwebClient | null;
-}
+const props = defineProps<{ displaySetId: string }>()
 
-// Add type definitions
-type InstanceMetadata = {
-  [key: string]: {
-    Value: string[];
-  };
-};
+const { IMAGE_LOAD_FAILED } = Enums.Events
+const { KeyboardBindings, MouseBindings } = ToolsEnums
 
-type WADORSMetaData = {
-  [key: string]: any;
-};
+const element = useTemplateRef('element')
+const error = ref('')
 
-// Create refs
-const elementRef = ref<HTMLDivElement | null>(null)
-const running = ref(false)
+// The id of the engine, the viewport and the tool group. It differs in each
+// component, so a page can show several viewports.
+const id = useId()
 
-async function createImageIdsAndCacheMetaData({
-  StudyInstanceUID,
-  SeriesInstanceUID,
-  SOPInstanceUID = null,
-  wadoRsRoot,
-  client = null,
-}: ImageMetadataParams) {
-  const SOP_INSTANCE_UID = "00080018"
-  const SERIES_INSTANCE_UID = "0020000E"
+// Keep Cornerstone objects out of ref() and reactive(). Vue would wrap them in
+// proxies, which are slower and no longer === the objects that Cornerstone
+// returns. Use a plain variable, or shallowRef() if the template needs it.
+let renderingEngine: RenderingEngine | undefined
 
-  const studySearchOptions = {
-    studyInstanceUID: StudyInstanceUID,
-    seriesInstanceUID: SeriesInstanceUID,
-  }
+const resizeObserver = new ResizeObserver(() => renderingEngine?.resize())
 
-  const dicomClient: api.DICOMwebClient = 
-    client ?? 
-    new api.DICOMwebClient({ url: wadoRsRoot, singlepart: true });
-    
-  const instances = await dicomClient.retrieveSeriesMetadata(studySearchOptions);
-  const imageIds = instances.map((instanceMetaData: any) => {
-    const seriesUID = instanceMetaData[SERIES_INSTANCE_UID]?.Value?.[0]
-    if (!seriesUID) {
-      throw new Error('Series Instance UID not found in metadata')
-    }
-
-    const sopUID = instanceMetaData[SOP_INSTANCE_UID]?.Value?.[0]
-    if (!sopUID && !SOPInstanceUID) {
-      throw new Error('SOP Instance UID not found in metadata')
-    }
-
-    const SOPInstanceUIDToUse = SOPInstanceUID || sopUID
-
-    const prefix = "wadors:"
-    const imageId =
-      prefix +
-      wadoRsRoot +
-      "/studies/" +
-      StudyInstanceUID +
-      "/series/" +
-      seriesUID +
-      "/instances/" +
-      SOPInstanceUIDToUse +
-      "/frames/1"
-
-    wadors.metaDataManager.add(
-      imageId,
-      instanceMetaData as WADORSMetaData
-    )
-    return imageId
+onMounted(async () => {
+  renderingEngine = new RenderingEngine(id)
+  renderingEngine.enableElement({
+    viewportId: id,
+    type: Enums.ViewportType.PLANAR,
+    element: element.value!,
   })
+  addTools()
+  resizeObserver.observe(element.value!)
+  eventTarget.addEventListener(IMAGE_LOAD_FAILED, showImageError)
 
-  return imageIds
-}
-
-// Setup function
-const setup = async () => {
-  if (running.value) {
-    return
+  try {
+    await renderingEngine.getViewport<PlanarViewport>(id).setDisplaySets({
+      displaySetId: props.displaySetId,
+      options: { orientation: Enums.OrientationAxis.SAGITTAL },
+    })
+  } catch (reason) {
+    error.value = `The series could not be shown. ${reason}`
   }
-  running.value = true
-  await csRenderInit()
-  await csToolsInit()
-  dicomImageLoaderInit({ maxWebWorkers: 1})
-
-  // Get Cornerstone imageIds and fetch metadata into RAM
-  const imageIds = await createImageIdsAndCacheMetaData({
-    StudyInstanceUID:
-      "2.16.840.1.114362.1.11972228.22789312658.616067305.306.2",
-    SeriesInstanceUID:
-      "2.16.840.1.114362.1.11972228.22789312658.616067305.306.3",
-    wadoRsRoot: "https://d14fa38qiwhyfd.cloudfront.net/dicomweb",
-  })
-
-  // Instantiate a rendering engine
-  const renderingEngineId = "myRenderingEngine"
-  const renderingEngine = new RenderingEngine(renderingEngineId)
-  const viewportId = "CT_STACK"
-
-  const viewportInput = {
-    viewportId,
-    type: Enums.ViewportType.ORTHOGRAPHIC,
-    element: elementRef.value as HTMLDivElement,
-    defaultOptions: {
-      orientation: Enums.OrientationAxis.SAGITTAL,
-    },
-  }
-
-  renderingEngine.enableElement(viewportInput)
-
-  // Get the viewport
-  const viewport = renderingEngine.getViewport(
-    viewportId
-  ) as Types.IVolumeViewport
-
-  // Define a volume in memory
-  const volumeId = "streamingImageVolume"
-  const volume = await volumeLoader.createAndCacheVolume(volumeId, {
-    imageIds,
-  })
-
-  // Set the volume to load
-  volume.load()
-
-  // Set the volume on the viewport
-  viewport.setVolumes([{ volumeId }])
-
-  // Render the image
-  viewport.render()
-}
-
-// Run setup on mount
-onMounted(() => {
-  setup()
 })
 
-// Without this, the image is gray after leaving the page and coming back:
-// the cached volume keeps a texture of the old WebGL context
 onBeforeUnmount(() => {
-  getRenderingEngine("myRenderingEngine")?.destroy()
-  cache.purgeCache()
+  eventTarget.removeEventListener(IMAGE_LOAD_FAILED, showImageError)
+  resizeObserver.disconnect()
+  ToolGroupManager.destroyToolGroup(id)
+  renderingEngine?.destroy()
 })
+
+function addTools() {
+  const toolGroup = ToolGroupManager.createToolGroup(id)!
+  const bindings = {
+    [WindowLevelTool.toolName]: { mouseButton: MouseBindings.Primary },
+    [LengthTool.toolName]: {
+      mouseButton: MouseBindings.Primary,
+      modifierKey: KeyboardBindings.Shift,
+    },
+    [PanTool.toolName]: { mouseButton: MouseBindings.Auxiliary },
+    [ZoomTool.toolName]: { mouseButton: MouseBindings.Secondary },
+    [StackScrollTool.toolName]: { mouseButton: MouseBindings.Wheel },
+  }
+
+  for (const [toolName, binding] of Object.entries(bindings)) {
+    toolGroup.addTool(toolName)
+    toolGroup.setToolActive(toolName, { bindings: [binding] })
+  }
+  toolGroup.addViewport(id, id)
+}
+
+function showImageError() {
+  error.value = 'Some images could not be loaded.'
+}
 </script>
 
 <template>
-  <div
-    ref="elementRef"
-    style="width: 512px; height: 512px; background-color: #000"
-  ></div>
+  <p v-if="error" role="alert">{{ error }}</p>
+  <div ref="element" class="viewport" @contextmenu.prevent></div>
 </template>
+
+<style scoped>
+.viewport {
+  height: min(70vh, 640px);
+  background: #000;
+}
+</style>
