@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "vue-tsc --build && vite build",
     "preview": "vite preview",
+    "dev:subpath": "vite --base /subpath/",
+    "build:subpath": "vue-tsc --build && vite build --base /subpath/",
+    "preview:subpath": "vite preview --base /subpath/",
     "type-check": "vue-tsc --build --force"
   },
   "dependencies": {
