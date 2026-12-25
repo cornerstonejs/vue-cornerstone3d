@@ -4,6 +4,8 @@ A small Vue app that shows a CT series with [Cornerstone3D](https://www.cornerst
 
 It uses Vue 3.5, Vite 8, TypeScript 6 and Cornerstone3D 6.0 (beta).
 
+[Try it in StackBlitz](https://stackblitz.com/~/github.com/cornerstonejs/vue-cornerstone3d/tree/beta), without installing anything.
+
 ## Run it
 
 You need Node.js 20.19+ or 22.12+, and Yarn 1.
