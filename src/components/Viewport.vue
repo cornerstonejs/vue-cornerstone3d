@@ -111,6 +111,11 @@ const setup = async () => {
     wadoRsRoot: "https://d14fa38qiwhyfd.cloudfront.net/dicomweb",
   })
 
+  // The page was left while the metadata was on its way
+  if (!elementRef.value) {
+    return
+  }
+
   // Instantiate a rendering engine
   const renderingEngineId = "myRenderingEngine"
   const renderingEngine = new RenderingEngine(renderingEngineId)
@@ -119,7 +124,7 @@ const setup = async () => {
   const viewportInput = {
     viewportId,
     type: Enums.ViewportType.ORTHOGRAPHIC,
-    element: elementRef.value as HTMLDivElement,
+    element: elementRef.value,
     defaultOptions: {
       orientation: Enums.OrientationAxis.SAGITTAL,
     },
@@ -137,6 +142,10 @@ const setup = async () => {
   const volume = await volumeLoader.createAndCacheVolume(volumeId, {
     imageIds,
   })
+
+  if (!elementRef.value) {
+    return
+  }
 
   // Set the volume to load
   volume.load()
