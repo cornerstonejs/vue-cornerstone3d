@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue"
+import { ref, onBeforeUnmount, onMounted } from "vue"
 import {
   RenderingEngine,
   Enums,
@@ -7,7 +7,7 @@ import {
   volumeLoader,
   cornerstoneStreamingImageVolumeLoader,
 } from "@cornerstonejs/core"
-import { init as csRenderInit, cache } from '@cornerstonejs/core';
+import { init as csRenderInit, cache, getRenderingEngine } from '@cornerstonejs/core';
 import { init as csToolsInit } from '@cornerstonejs/tools';
 import { init as dicomImageLoaderInit,  } from '@cornerstonejs/dicom-image-loader';
 import wadors from '@cornerstonejs/dicom-image-loader/wadors';
@@ -111,6 +111,11 @@ const setup = async () => {
     wadoRsRoot: "https://d14fa38qiwhyfd.cloudfront.net/dicomweb",
   })
 
+  // The page was left while the metadata was on its way
+  if (!elementRef.value) {
+    return
+  }
+
   // Instantiate a rendering engine
   const renderingEngineId = "myRenderingEngine"
   const renderingEngine = new RenderingEngine(renderingEngineId)
@@ -119,7 +124,7 @@ const setup = async () => {
   const viewportInput = {
     viewportId,
     type: Enums.ViewportType.ORTHOGRAPHIC,
-    element: elementRef.value as HTMLDivElement,
+    element: elementRef.value,
     defaultOptions: {
       orientation: Enums.OrientationAxis.SAGITTAL,
     },
@@ -138,6 +143,10 @@ const setup = async () => {
     imageIds,
   })
 
+  if (!elementRef.value) {
+    return
+  }
+
   // Set the volume to load
   volume.load()
 
@@ -151,6 +160,13 @@ const setup = async () => {
 // Run setup on mount
 onMounted(() => {
   setup()
+})
+
+// Without this, the image is gray after leaving the page and coming back:
+// the cached volume keeps a texture of the old WebGL context
+onBeforeUnmount(() => {
+  getRenderingEngine("myRenderingEngine")?.destroy()
+  cache.purgeCache()
 })
 </script>
 

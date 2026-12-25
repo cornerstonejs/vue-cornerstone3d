@@ -22,6 +22,8 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 
 ## Project Setup
 
+You need Node.js 20.19+ or 22.12+, and Yarn 1.
+
 ```sh
 yarn
 ```
