@@ -3,17 +3,13 @@ import { ref, onBeforeUnmount, onMounted } from "vue"
 import {
   RenderingEngine,
   Enums,
-  type Types,
-  volumeLoader,
-  cornerstoneStreamingImageVolumeLoader,
+  cache,
+  displaySetRegistry,
+  type PlanarViewport,
 } from "@cornerstonejs/core"
-import { init as csRenderInit, cache, getRenderingEngine } from '@cornerstonejs/core';
-import { init as csToolsInit } from '@cornerstonejs/tools';
-import { init as dicomImageLoaderInit,  } from '@cornerstonejs/dicom-image-loader';
-import wadors from '@cornerstonejs/dicom-image-loader/wadors';
-import { api } from 'dicomweb-client';
+import { wadors, type Types as DicomTypes } from "@cornerstonejs/dicom-image-loader"
+import { api } from "dicomweb-client"
 
-// Add interface for function parameters
 interface ImageMetadataParams {
   StudyInstanceUID: string;
   SeriesInstanceUID: string;
@@ -22,20 +18,9 @@ interface ImageMetadataParams {
   client?: api.DICOMwebClient | null;
 }
 
-// Add type definitions
-type InstanceMetadata = {
-  [key: string]: {
-    Value: string[];
-  };
-};
-
-type WADORSMetaData = {
-  [key: string]: any;
-};
-
-// Create refs
 const elementRef = ref<HTMLDivElement | null>(null)
-const running = ref(false)
+const displaySetId = "ct"
+let renderingEngine: RenderingEngine | undefined
 
 async function createImageIdsAndCacheMetaData({
   StudyInstanceUID,
@@ -52,12 +37,16 @@ async function createImageIdsAndCacheMetaData({
     seriesInstanceUID: SeriesInstanceUID,
   }
 
-  const dicomClient: api.DICOMwebClient = 
-    client ?? 
-    new api.DICOMwebClient({ url: wadoRsRoot, singlepart: true });
-    
-  const instances = await dicomClient.retrieveSeriesMetadata(studySearchOptions);
-  const imageIds = instances.map((instanceMetaData: any) => {
+  const dicomClient =
+    client ?? new api.DICOMwebClient({ url: wadoRsRoot, singlepart: true })
+  const instances = await dicomClient.retrieveSeriesMetadata(studySearchOptions)
+
+  // The page may have closed while the metadata was on its way.
+  if (!elementRef.value) {
+    return
+  }
+
+  return instances.map((instanceMetaData) => {
     const seriesUID = instanceMetaData[SERIES_INSTANCE_UID]?.Value?.[0]
     if (!seriesUID) {
       throw new Error('Series Instance UID not found in metadata')
@@ -84,25 +73,13 @@ async function createImageIdsAndCacheMetaData({
 
     wadors.metaDataManager.add(
       imageId,
-      instanceMetaData as WADORSMetaData
+      instanceMetaData as DicomTypes.WADORSMetaData
     )
     return imageId
   })
-
-  return imageIds
 }
 
-// Setup function
-const setup = async () => {
-  if (running.value) {
-    return
-  }
-  running.value = true
-  await csRenderInit()
-  await csToolsInit()
-  dicomImageLoaderInit({ maxWebWorkers: 1})
-
-  // Get Cornerstone imageIds and fetch metadata into RAM
+onMounted(async () => {
   const imageIds = await createImageIdsAndCacheMetaData({
     StudyInstanceUID:
       "2.16.840.1.114362.1.11972228.22789312658.616067305.306.2",
@@ -111,62 +88,46 @@ const setup = async () => {
     wadoRsRoot: "https://d14fa38qiwhyfd.cloudfront.net/dicomweb",
   })
 
-  // The page was left while the metadata was on its way
-  if (!elementRef.value) {
+  if (!imageIds || !elementRef.value) {
     return
   }
 
-  // Instantiate a rendering engine
-  const renderingEngineId = "myRenderingEngine"
-  const renderingEngine = new RenderingEngine(renderingEngineId)
+  renderingEngine = new RenderingEngine("myRenderingEngine")
   const viewportId = "CT_STACK"
-
-  const viewportInput = {
+  renderingEngine.enableElement({
     viewportId,
-    type: Enums.ViewportType.ORTHOGRAPHIC,
+    type: Enums.ViewportType.PLANAR,
     element: elementRef.value,
-    defaultOptions: {
-      orientation: Enums.OrientationAxis.SAGITTAL,
-    },
-  }
-
-  renderingEngine.enableElement(viewportInput)
-
-  // Get the viewport
-  const viewport = renderingEngine.getViewport(
-    viewportId
-  ) as Types.IVolumeViewport
-
-  // Define a volume in memory
-  const volumeId = "streamingImageVolume"
-  const volume = await volumeLoader.createAndCacheVolume(volumeId, {
-    imageIds,
   })
 
-  if (!elementRef.value) {
+  const viewport = renderingEngine.getViewport<PlanarViewport>(viewportId)
+  displaySetRegistry.add(displaySetId, { imageIds })
+
+  // A sagittal mount creates and loads the volume from the registered images.
+  await viewport.setDisplaySets({
+    displaySetId,
+    options: { orientation: Enums.OrientationAxis.SAGITTAL },
+  })
+})
+
+onBeforeUnmount(async () => {
+  if (!renderingEngine) {
     return
   }
 
-  // Set the volume to load
-  volume.load()
+  const imageIds = displaySetRegistry.get(displaySetId)?.imageIds ?? []
+  renderingEngine.destroy()
+  displaySetRegistry.remove(displaySetId)
+  cache.purgeVolumeCache()
 
-  // Set the volume on the viewport
-  viewport.setVolumes([{ volumeId }])
-
-  // Render the image
-  viewport.render()
-}
-
-// Run setup on mount
-onMounted(() => {
-  setup()
-})
-
-// Without this, the image is gray after leaving the page and coming back:
-// the cached volume keeps a texture of the old WebGL context
-onBeforeUnmount(() => {
-  getRenderingEngine("myRenderingEngine")?.destroy()
-  cache.purgeCache()
+  // In-flight frames still need their metadata. Home may reopen while they decode.
+  await Promise.allSettled(
+    imageIds.map((id) => cache.getImageLoadObject(id)?.promise)
+  )
+  if (!displaySetRegistry.has(displaySetId)) {
+    cache.purgeCache()
+    wadors.metaDataManager.purge()
+  }
 })
 </script>
 
