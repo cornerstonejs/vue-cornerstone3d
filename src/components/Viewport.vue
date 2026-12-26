@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from "vue"
+import type { PlanarViewport } from '@cornerstonejs/core';
 import {
   RenderingEngine,
   Enums,
@@ -123,7 +124,7 @@ const setup = async () => {
 
   const viewportInput = {
     viewportId,
-    type: Enums.ViewportType.ORTHOGRAPHIC,
+    type: Enums.ViewportType.PLANAR,
     element: elementRef.value,
     defaultOptions: {
       orientation: Enums.OrientationAxis.SAGITTAL,
@@ -133,9 +134,9 @@ const setup = async () => {
   renderingEngine.enableElement(viewportInput)
 
   // Get the viewport
-  const viewport = renderingEngine.getViewport(
+  const viewport = renderingEngine.getViewport<PlanarViewport>(
     viewportId
-  ) as Types.IVolumeViewport
+  )
 
   // Define a volume in memory
   const volumeId = "streamingImageVolume"
