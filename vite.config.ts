@@ -2,61 +2,30 @@ import { fileURLToPath, URL } from "node:url"
 import { defineConfig } from "vite"
 import vue from "@vitejs/plugin-vue"
 import vueJsx from "@vitejs/plugin-vue-jsx"
-import { viteCommonjs } from "@originjs/vite-plugin-commonjs"
 
-/**
- * Vite configuration for the application.
- *
- * @remarks
- * This configuration is mostly standard Vite + Vue setup, with specific accommodations for:
- * - WASM decoders used by Cornerstone libraries
- * - DICOM parser which currently uses CommonJS format (planned migration to ESM)
- *
- * @description
- * Key configuration points:
- * - Uses vite-plugin-commonjs to handle the DICOM parser's CommonJS format
- * - Configures worker format as ES modules
- * - Excludes Cornerstone CODEC packages from dependency optimization to handle WASM properly
- * - Explicitly includes dicom-parser in optimization
- * - Ensures WASM files are properly handled as assets
- *
- * @example
- * To use additional WASM decoders, add them to the optimizeDeps.exclude array:
- * ```ts
- * optimizeDeps: {
- *   exclude: [
- *     "@cornerstonejs/dicom-image-loader",
- *     // ... existing codecs
- *   ]
- * }
- * ```
- */
+const loader = "@cornerstonejs/dicom-image-loader"
+const vtk = "@cornerstonejs/tools > @kitware/vtk.js"
+
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueJsx(),
-    // for dicom-parser
-    viteCommonjs(),
-  ],
+  plugins: [vue(), vueJsx()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-  // server: {
-  //   fs: {
-  //     strict: false,
-  //   },
-  // },
-  // seems like only required in dev mode
+  // Keep worker and WASM URLs intact while pre-bundling CommonJS dependencies in dev.
   optimizeDeps: {
-    exclude: ["@cornerstonejs/dicom-image-loader"],
-    include: ["dicom-parser"],
-  },
-  worker: {
-    format: "es",
-    rolldownOptions: {
-      external: ["@icr/polyseg-wasm"],
-    },
+    exclude: [loader],
+    include: [
+      // Share the pre-bundled metadata module between core and the image loader.
+      "@cornerstonejs/metadata",
+      `${loader} > dicom-parser`,
+      `${loader} > @cornerstonejs/codec-charls/decodewasmjs`,
+      `${loader} > @cornerstonejs/codec-libjpeg-turbo-8bit/decodewasmjs`,
+      `${loader} > @cornerstonejs/codec-openjpeg/decodewasmjs`,
+      `${loader} > @cornerstonejs/codec-openjph/wasmjs`,
+      `${vtk} > fast-deep-equal`,
+      `${vtk} > seedrandom`,
+    ],
   },
 })
