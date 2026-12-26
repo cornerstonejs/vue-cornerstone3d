@@ -57,52 +57,52 @@
   resolved "https://registry.yarnpkg.com/@cornerstonejs/calculate-suv/-/calculate-suv-1.0.3.tgz#6d99a72032c0f90cebf44dc6f0b12a5f1102e884"
   integrity sha512-2SwVJKzC1DzyxdxJtCht9dhTND2GFjLwhhkDyyC7vJq5tIgbhxgPk1CSwovO1pxmoybAXzjOxnaubllxLgoT+w==
 
-"@cornerstonejs/codec-charls@1.2.7":
-  version "1.2.7"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/codec-charls/-/codec-charls-1.2.7.tgz#83ef2eb8208b1945afe282f237c330b9965a7b13"
-  integrity sha512-kNfQ7J8LIrfQUbt56fPJ0SEvevLlAAbsLHjqPS4DUDWVSuAHb5Fn0cMIV/U0SYkJRJqKvzyLJYF1hl7/xQGqLQ==
-
-"@cornerstonejs/codec-libjpeg-turbo-8bit@1.2.8":
+"@cornerstonejs/codec-charls@1.2.8":
   version "1.2.8"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/codec-libjpeg-turbo-8bit/-/codec-libjpeg-turbo-8bit-1.2.8.tgz#8804a311c50f7215f6ceee11815ca2381209e2f9"
-  integrity sha512-qggTc0EAso+FAB4aND1wufjY/FnaVXKaJ/PAiabSksaAgf8jhCew+K3R4e3QWJI8SqcYczZFkhpVdFVwXG9ZgQ==
+  resolved "https://registry.npmjs.org/@cornerstonejs/codec-charls/-/codec-charls-1.2.8.tgz#106da7384f6f38c41ab40c5f403cc1ec7f5c395d"
+  integrity sha512-mTlBuHbNrPuzXuvQfpp+JkiRDZZ6Bi306rB8mpA9h61xOplnRf4/ezzpL9MC17psPybMpeuBz55tnvSrQor9sA==
+
+"@cornerstonejs/codec-libjpeg-turbo-8bit@1.2.9":
+  version "1.2.9"
+  resolved "https://registry.npmjs.org/@cornerstonejs/codec-libjpeg-turbo-8bit/-/codec-libjpeg-turbo-8bit-1.2.9.tgz#ed66036968aa20d5093a454302db822de8601e4d"
+  integrity sha512-ky1VURogKN1Fnj2NNbFII4jdJ6gy88TTRX3oJFDIfLMrRSeT0maMXva+OpqiIs0uDf01rZDngwXTCZlkIRzIoQ==
 
 "@cornerstonejs/codec-libjxl@1.2.1":
   version "1.2.1"
   resolved "https://registry.yarnpkg.com/@cornerstonejs/codec-libjxl/-/codec-libjxl-1.2.1.tgz#9032560ddca9f2f07d79a2a92db8020ddcac151b"
   integrity sha512-5Cguk8XqaDLdkeWP3sBduDxIdeJ091oEIsJnsW1yWe1hilfTeKA/y+PdECmw4xu8k9RJAjoY/Lrqoiwl81rQ+g==
 
-"@cornerstonejs/codec-openjpeg@1.3.6":
-  version "1.3.6"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/codec-openjpeg/-/codec-openjpeg-1.3.6.tgz#b02754eaf3f7c00f2f9bc013fcfc41ce119d368c"
-  integrity sha512-bSdZXF+2GxfBkWHUr7yGLQtIwbAm9wOl3e4ARee/9Z9lfKyVqhUCixI6+ZjIn9YKTIuDcn/NZNK94XEUg1SBtw==
+"@cornerstonejs/codec-openjpeg@1.3.7":
+  version "1.3.7"
+  resolved "https://registry.npmjs.org/@cornerstonejs/codec-openjpeg/-/codec-openjpeg-1.3.7.tgz#81401dc58e049d070c31bddbd1d5878f6466dd6d"
+  integrity sha512-VGwBfhiycp6+Owr8w9ocX2Qi2PmdvfdWO9PoCjx1K9Yme7hYk4nOY95f3a1FR3YhDxq+Kvm3XMd2T3E1mPFDsw==
 
-"@cornerstonejs/codec-openjph@2.4.12":
-  version "2.4.12"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/codec-openjph/-/codec-openjph-2.4.12.tgz#07502c0bd4d447811dc952a5d9fffd67a7bc0bf0"
-  integrity sha512-CS+iceDg+BrzfWanLmjHQCIfZlu4KXr3zVEmOLW4eRV9QmW5I3ht3ZgHATVLfymNjp5mgrS3fD0DptTb9hOgMQ==
+"@cornerstonejs/codec-openjph@2.4.13":
+  version "2.4.13"
+  resolved "https://registry.npmjs.org/@cornerstonejs/codec-openjph/-/codec-openjph-2.4.13.tgz#03280d072c69d44dab0a1ef31c28426f6dfefa1d"
+  integrity sha512-Rrq4QtkYhWhhOoJr7qhCdl4Oijz1QLAD1TvyPY78arOuOqN9C3M2M2jKQIq6w/X8ZhDRmHTHmu5bw17GfIboPw==
 
-"@cornerstonejs/core@6.0.0-beta.35":
-  version "6.0.0-beta.35"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/core/-/core-6.0.0-beta.35.tgz#e899fb86a1b62d9a9eb17435891e675d1f366ede"
-  integrity sha512-ASLlllMj8jjRulrOZlxM/XFee5BcMUqCJ4tq+aSdGQcfxe1Nw94KKpYG934c7VQ/DbJJCyLGDHkfCoJqxIZuJQ==
+"@cornerstonejs/core@6.0.0-beta.38":
+  version "6.0.0-beta.38"
+  resolved "https://registry.npmjs.org/@cornerstonejs/core/-/core-6.0.0-beta.38.tgz#342cf3448130baccfe81267e889e01301d29420d"
+  integrity sha512-bQIyviezIBlBVywc6uBEbWrtPRbvMqrkcBJql5kKcRfirkdQInRV6a6B+2fdE4IU2mluJFyb4HXIDvTmtwTZuw==
   dependencies:
-    "@cornerstonejs/utils" "6.0.0-beta.35"
+    "@cornerstonejs/utils" "6.0.0-beta.38"
     "@kitware/vtk.js" "38.2.20"
     comlink "4.4.2"
     gl-matrix "3.4.3"
     loglevel "1.9.2"
 
-"@cornerstonejs/dicom-image-loader@6.0.0-beta.35":
-  version "6.0.0-beta.35"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/dicom-image-loader/-/dicom-image-loader-6.0.0-beta.35.tgz#5efae63410745e1286e6f5ef1b113e1b283cc42e"
-  integrity sha512-LP1LiOuIpSdc+x/r34TKX4YVDewnlbaneLTsu//Cm04b48WytehwOUnI5XSKkaBzhXMl0D78bCR85qkjciAimA==
+"@cornerstonejs/dicom-image-loader@6.0.0-beta.38":
+  version "6.0.0-beta.38"
+  resolved "https://registry.npmjs.org/@cornerstonejs/dicom-image-loader/-/dicom-image-loader-6.0.0-beta.38.tgz#e5831b2f42d7962992d246f13c7afecd497bd32e"
+  integrity sha512-LGkD0qMtBLGTG9chzd3cgoSEfNLj4VoMLCw4FvEzFypLa5/hrRunGdcwdD79GOHvOAe37y/VZNkQo6CJg0vFIg==
   dependencies:
-    "@cornerstonejs/codec-charls" "1.2.7"
-    "@cornerstonejs/codec-libjpeg-turbo-8bit" "1.2.8"
+    "@cornerstonejs/codec-charls" "1.2.8"
+    "@cornerstonejs/codec-libjpeg-turbo-8bit" "1.2.9"
     "@cornerstonejs/codec-libjxl" "1.2.1"
-    "@cornerstonejs/codec-openjpeg" "1.3.6"
-    "@cornerstonejs/codec-openjph" "2.4.12"
+    "@cornerstonejs/codec-openjpeg" "1.3.7"
+    "@cornerstonejs/codec-openjph" "2.4.13"
     "@cornerstonejs/jpeg-lossless-decoder-js" "2.2.1"
     comlink "4.4.2"
     dicom-parser "1.8.21"
@@ -114,20 +114,20 @@
   resolved "https://registry.yarnpkg.com/@cornerstonejs/jpeg-lossless-decoder-js/-/jpeg-lossless-decoder-js-2.2.1.tgz#f1b5400c23637b0a4f374a7ef7ede5a84ab0c93f"
   integrity sha512-cDCv7dm3qw9kbxCydvj0UGbNQcsPmTwcyd9SQXkBt34CDgSBeb8Xvj0Gz9HlJ+7DIKOFMTazF1oDJSu0pcCKmg==
 
-"@cornerstonejs/metadata@6.0.0-beta.35":
-  version "6.0.0-beta.35"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/metadata/-/metadata-6.0.0-beta.35.tgz#38cf084139609dfbd164d810638f852aee04d4b3"
-  integrity sha512-LmwFu3oYYVxmOH7yTDAuQw3//MYqkJ7Y0U2ZZV78uqkwYSgCLec2X0ZW2v/tSouHCnM4+bho+Y5CE6jUHBThWQ==
+"@cornerstonejs/metadata@6.0.0-beta.38":
+  version "6.0.0-beta.38"
+  resolved "https://registry.npmjs.org/@cornerstonejs/metadata/-/metadata-6.0.0-beta.38.tgz#7cf21d72ea7152b22e22186ba2578cf18515fa17"
+  integrity sha512-Onjr5pUYjphm8ZSUONb4bCqDsrPcFDXu8n07vk2K56Zu/39egpo8a0OX5lCYk+01G5HpywLizv083E0PHL/tXg==
   dependencies:
     "@cornerstonejs/calculate-suv" "1.0.3"
-    "@cornerstonejs/utils" "6.0.0-beta.35"
+    "@cornerstonejs/utils" "6.0.0-beta.38"
     gl-matrix "3.4.3"
     loglevel "1.9.2"
 
-"@cornerstonejs/tools@6.0.0-beta.35":
-  version "6.0.0-beta.35"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/tools/-/tools-6.0.0-beta.35.tgz#4edfe9a4c88586ca1ab2f92d28e5fb850e8b1543"
-  integrity sha512-5JNcRjORXirPwDi2TaUkm/KKExP9IyXbrZoE4Kn/QNwvGImTHcv/GrK05OH5HY5Y0TB1qzXRPjLhW/b7vCla9Q==
+"@cornerstonejs/tools@6.0.0-beta.38":
+  version "6.0.0-beta.38"
+  resolved "https://registry.npmjs.org/@cornerstonejs/tools/-/tools-6.0.0-beta.38.tgz#83c8e6b26fe1728b3218e8daf09c5391dce93fa0"
+  integrity sha512-Oz6YYeypDhcZyl7X+kgliVB47EASiMeAh1sdv7vD2MIoQyEa//9peSSxAeGumCftIHEBWjJMVElRsXYVBVWBsQ==
   dependencies:
     "@types/offscreencanvas" "2019.7.3"
     clipper2-ts "2.0.1"
@@ -137,10 +137,10 @@
     d3-interpolate "3.0.1"
     lodash.get "4.4.2"
 
-"@cornerstonejs/utils@6.0.0-beta.35":
-  version "6.0.0-beta.35"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/utils/-/utils-6.0.0-beta.35.tgz#1aaa46daf03e9040580237438b7b10525b5bcbd3"
-  integrity sha512-uKEx5a18zuv/HUOBnGqGPo6B6MDV4pwWFLJST+pIH04+UUAWexkUDXnJ4lMKZ2gAt8GgB79j1z+eoovGkI6KFg==
+"@cornerstonejs/utils@6.0.0-beta.38":
+  version "6.0.0-beta.38"
+  resolved "https://registry.npmjs.org/@cornerstonejs/utils/-/utils-6.0.0-beta.38.tgz#34495e4ad12d4e0995b07c4d9382f29a11b71a32"
+  integrity sha512-Q9ZQdyFSwbTmXu2puqkgaYcMtku8LWEwFxPVZssbEtZ+IiZ2CEK/jqlrybxhld0BdoRH0PahxXyFh8REI/SNSg==
 
 "@dcmjs-org/core@1.1.1", "@dcmjs-org/core@^1.1.1":
   version "1.1.1"
