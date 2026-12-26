@@ -2,10 +2,9 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import App from './App.vue'
-import router from './router'
+import { initCornerstone } from './cornerstone'
 
-const app = createApp(App)
+// Once for the whole app, before the first viewport
+initCornerstone()
 
-app.use(router)
-
-app.mount('#app')
+createApp(App).mount('#app')

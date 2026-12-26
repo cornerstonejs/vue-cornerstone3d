@@ -1,83 +1,36 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { onMounted, ref } from 'vue'
+import Viewport from './components/Viewport.vue'
+import { loadSeries } from './cornerstone'
+
+const displaySetId = ref('')
+const error = ref('')
+
+onMounted(async () => {
+  try {
+    displaySetId.value = await loadSeries({
+      wadoRsRoot: 'https://d14fa38qiwhyfd.cloudfront.net/dicomweb',
+      studyInstanceUID: '2.16.840.1.114362.1.11972228.22789312658.616067305.306.2',
+      seriesInstanceUID: '2.16.840.1.114362.1.11972228.22789312658.616067305.306.3',
+    })
+  } catch (reason) {
+    error.value = `The series could not be loaded. ${reason}`
+  }
+})
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <h1>Vue + Cornerstone3D</h1>
 
-    <div class="wrapper">
+  <p v-if="error" role="alert">{{ error }}</p>
+  <Viewport v-else-if="displaySetId" :display-set-id="displaySetId" />
+  <p v-else>Loading the series…</p>
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
-    </div>
-  </header>
-
-  <RouterView />
+  <ul>
+    <li>Wheel: scroll through the slices</li>
+    <li>Left drag: window level</li>
+    <li>Shift + left drag: measure a length</li>
+    <li>Middle drag: pan</li>
+    <li>Right drag: zoom</li>
+  </ul>
 </template>
-
-<style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-  border: 0;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
-}
-</style>
